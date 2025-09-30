@@ -1,0 +1,275 @@
+# =============================================================================
+# UNIFIED DOCKER COMPOSE FOR SONNETIX PLATFORM
+# =============================================================================
+#
+# This docker-compose file runs all SonneTix services together:
+# - Event Service (port 3001) -> https://sonnetix.izcy.tech/events/
+# - Payment Service (port 3003) -> https://sonnetix.izcy.tech/payments/
+# - Ticketing Service (port 3003) -> https://sonnetix.izcy.tech/ticketing/
+# - Venue Service (port 8000) -> https://sonnetix.izcy.tech/venues/
+#
+# Usage:
+#   docker-compose -f docker-compose-unified.yml up -d
+#
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # =================================================================
+  # EVENT SERVICE
+  # =================================================================
+  event-service:
+    build: ./Event
+    container_name: sonnetix-event-service
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DB_HOST=event-db
+      - DB_PORT=5432
+      - DB_NAME=events_db
+      - DB_USER=postgres
+      - DB_PASSWORD=password
+      - DOMAIN=sonnetix.izcy.tech
+      - API_BASE_URL=https://sonnetix.izcy.tech/events
+      - SERVICE_PATH=/events
+      - VENUE_SERVICE_URL=https://sonnetix.izcy.tech/venues
+      - USER_SERVICE_URL=https://sonnetix.izcy.tech/users
+      - ALLOWED_ORIGINS=https://sonnetix.izcy.tech,https://admin.sonnetix.izcy.tech
+    depends_on:
+      event-db:
+        condition: service_healthy
+    networks:
+      - sonnetix-network
+    restart: unless-stopped
+
+  event-db:
+    image: postgres:15-alpine
+    container_name: sonnetix-event-db
+    environment:
+      - POSTGRES_DB=events_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - event_db_data:/var/lib/postgresql/data
+      - ./Event/src/database/migrations:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d events_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sonnetix-network
+
+  # =================================================================
+  # PAYMENT SERVICE
+  # =================================================================
+  payment-service:
+    build: ./Payment
+    container_name: sonnetix-payment-service
+    environment:
+      - NODE_ENV=production
+      - PORT=3004
+      - DB_HOST=payment-db
+      - DB_PORT=5432
+      - DB_NAME=sonnetix_payment_db
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres_password
+      - DOMAIN=sonnetix.izcy.tech
+      - API_BASE_URL=https://sonnetix.izcy.tech/payments
+      - SERVICE_PATH=/payments
+      # Midtrans Configuration
+      - MIDTRANS_SERVER_KEY=${MIDTRANS_SERVER_KEY}
+      - MIDTRANS_CLIENT_KEY=${MIDTRANS_CLIENT_KEY}
+      - MIDTRANS_IS_PRODUCTION=false
+      - MIDTRANS_NOTIFICATION_URL=https://sonnetix.izcy.tech/payments/api/payments/notifications
+      - MIDTRANS_FINISH_URL=https://sonnetix.izcy.tech/payment/success
+      - MIDTRANS_ERROR_URL=https://sonnetix.izcy.tech/payment/error
+      - MIDTRANS_UNFINISH_URL=https://sonnetix.izcy.tech/payment/pending
+      - ALLOWED_ORIGINS=https://sonnetix.izcy.tech,https://admin.sonnetix.izcy.tech
+    depends_on:
+      payment-db:
+        condition: service_healthy
+    networks:
+      - sonnetix-network
+    restart: unless-stopped
+
+  payment-db:
+    image: postgres:15-alpine
+    container_name: sonnetix-payment-db
+    environment:
+      - POSTGRES_DB=sonnetix_payment_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres_password
+    volumes:
+      - payment_db_data:/var/lib/postgresql/data
+      - ./Payment/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sonnetix_payment_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sonnetix-network
+
+  # =================================================================
+  # TICKETING SERVICE
+  # =================================================================
+  ticketing-service:
+    build: ./Ticketing
+    container_name: sonnetix-ticketing-service
+    environment:
+      - NODE_ENV=production
+      - PORT=3003
+      - DB_HOST=ticketing-db
+      - DB_PORT=5432
+      - DB_NAME=tickets_db
+      - DB_USER=postgres
+      - DB_PASSWORD=password
+      - DOMAIN=sonnetix.izcy.tech
+      - API_BASE_URL=https://sonnetix.izcy.tech/ticketing
+      - SERVICE_PATH=/ticketing
+      - EVENT_SERVICE_URL=https://sonnetix.izcy.tech/events
+      - VENUE_SERVICE_URL=https://sonnetix.izcy.tech/venues
+      - USER_SERVICE_URL=https://sonnetix.izcy.tech/users
+      - ALLOWED_ORIGINS=https://sonnetix.izcy.tech,https://admin.sonnetix.izcy.tech
+    depends_on:
+      ticketing-db:
+        condition: service_healthy
+    restart: unless-stopped
+    devices:
+      - "/dev/ttyUSB0:/dev/ttyUSB0"  # RFID reader device
+    volumes:
+      - ./Ticketing/logs:/usr/src/app/logs
+    networks:
+      - sonnetix-network
+
+  ticketing-db:
+    image: postgres:15-alpine
+    container_name: sonnetix-ticketing-db
+    environment:
+      POSTGRES_DB: tickets_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5435:5432"
+    volumes:
+      - ticketing_db_data:/var/lib/postgresql/data
+      - ./Ticketing/src/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - sonnetix-network
+
+  # =================================================================
+  # VENUE SERVICE (Laravel)
+  # =================================================================
+  venue-service:
+    build: ./Vendor/sonnetix-venue-system
+    container_name: sonnetix-venue-service
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_URL=https://sonnetix.izcy.tech/venues
+      - APP_DOMAIN=sonnetix.izcy.tech
+      - APP_SERVICE_PATH=/venues
+      - DB_CONNECTION=pgsql
+      - DB_HOST=venue-db
+      - DB_PORT=5432
+      - DB_DATABASE=venue_db
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=password
+    depends_on:
+      venue-db:
+        condition: service_healthy
+    networks:
+      - sonnetix-network
+    restart: unless-stopped
+    volumes:
+      - venue_storage:/var/www/storage
+      - venue_cache:/var/www/bootstrap/cache
+
+  venue-db:
+    image: postgres:15-alpine
+    container_name: sonnetix-venue-db
+    environment:
+      POSTGRES_DB: venue_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+    volumes:
+      - venue_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - sonnetix-network
+
+  # =================================================================
+  # UNIFIED NGINX PROXY
+  # =================================================================
+  nginx:
+    image: nginx:alpine
+    container_name: sonnetix-nginx-gateway
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx-unified.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/ssl:ro
+      - ./Event/public/dist:/usr/share/nginx/html/events:ro
+      - ./Payment/public/dist:/usr/share/nginx/html/payments:ro
+      - ./Ticketing/public/dist:/usr/share/nginx/html/ticketing:ro
+      - nginx_logs:/var/log/nginx
+    depends_on:
+      - event-service
+      - payment-service
+      - ticketing-service
+      - venue-service
+    restart: unless-stopped
+    networks:
+      - sonnetix-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # =================================================================
+  # SHARED SERVICES
+  # =================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: sonnetix-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - sonnetix-network
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+
+volumes:
+  event_db_data:
+  payment_db_data:
+  ticketing_db_data:
+  venue_db_data:
+  venue_storage:
+  venue_cache:
+  redis_data:
+  nginx_logs:
+
+networks:
+  sonnetix-network:
+    driver: bridge

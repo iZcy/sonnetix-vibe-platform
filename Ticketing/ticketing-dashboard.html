@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SonneTix - Ticketing & RFID Management Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-50: #f0f9ff;
+            --primary-100: #e0f2fe;
+            --primary-500: #0ea5e9;
+            --primary-600: #0284c7;
+            --primary-700: #0369a1;
+
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-700: #374151;
+            --gray-900: #111827;
+
+            --success-500: #10b981;
+            --warning-500: #f59e0b;
+            --error-500: #ef4444;
+
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+
+            --radius-sm: 0.25rem;
+            --radius-md: 0.375rem;
+            --radius-lg: 0.5rem;
+
+            --font-sans: ui-sans-serif, system-ui, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Monaco, Consolas, monospace;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            color: var(--gray-900);
+            background-color: var(--gray-50);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .header {
+            background: white;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .service-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            background-color: var(--error-500);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .header p {
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+        }
+
+        .status-indicators {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--gray-100);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gray-200);
+        }
+
+        .status-dot {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+        }
+
+        .status-online { background-color: var(--success-500); }
+        .status-warning { background-color: var(--warning-500); }
+        .status-offline { background-color: var(--error-500); }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .wide-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 0.25rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-500);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-600);
+        }
+
+        .btn-success {
+            background-color: var(--success-500);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-500);
+            color: white;
+        }
+
+        .btn-error {
+            background-color: var(--error-500);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin: 0.125rem;
+        }
+
+        .badge-success {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-warning {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-error {
+            background-color: #fecaca;
+            color: #dc2626;
+        }
+
+        .badge-primary {
+            background-color: var(--primary-100);
+            color: var(--primary-700);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--gray-50);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gray-200);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+        }
+
+        .rfid-panel {
+            background: linear-gradient(135deg, var(--primary-50) 0%, var(--primary-100) 100%);
+            border: 2px solid var(--primary-200);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .rfid-status {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .rfid-indicator {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        .rfid-active {
+            background-color: var(--success-500);
+            color: white;
+        }
+
+        .rfid-inactive {
+            background-color: var(--gray-300);
+            color: var(--gray-600);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        .activity-feed {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--gray-200);
+            gap: 0.75rem;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        .activity-success {
+            background-color: var(--success-500);
+            color: white;
+        }
+
+        .activity-error {
+            background-color: var(--error-500);
+            color: white;
+        }
+
+        .activity-warning {
+            background-color: var(--warning-500);
+            color: white;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+            color: var(--gray-900);
+        }
+
+        .activity-details {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: var(--gray-400);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .table th {
+            background-color: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .qr-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            margin: 1rem 0;
+        }
+
+        .qr-code {
+            width: 120px;
+            height: 120px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="white"/><g fill="black"><rect x="0" y="0" width="7" height="7"/><rect x="21" y="0" width="7" height="7"/><rect x="42" y="0" width="7" height="7"/><rect x="63" y="0" width="7" height="7"/><rect x="84" y="0" width="7" height="7"/></g></svg>') center/contain no-repeat;
+            border: 1px solid var(--gray-200);
+        }
+
+        .input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            margin: 0.25rem 0;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 2px var(--primary-100);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin: 1rem 0;
+            border: 1px solid;
+        }
+
+        .alert-success {
+            background-color: #dcfce7;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+
+        .alert-error {
+            background-color: #fecaca;
+            border-color: #fca5a5;
+            color: #dc2626;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid,
+            .wide-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+
+        /* AI Chat Widget Styles */
+        #ai-chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        #ai-chat-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            border: none;
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        #ai-chat-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(14, 165, 233, 0.4);
+        }
+
+        #ai-chat-container {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 380px;
+            height: 600px;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--gray-200);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #ai-chat-header {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            color: white;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            gap: 0.5rem;
+        }
+
+        #ai-chat-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        #ai-chat-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: var(--radius-sm);
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        #ai-chat-close:hover {
+            opacity: 1;
+        }
+
+        #ai-chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            background: var(--gray-50);
+        }
+
+        .ai-message {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .ai-message.user {
+            flex-direction: row-reverse;
+        }
+
+        .ai-message-content {
+            max-width: 80%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .ai-message.user .ai-message-content {
+            background: var(--primary-500);
+            color: white;
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .ai-message.ai .ai-message-content {
+            background: white;
+            color: var(--gray-900);
+            border: 1px solid var(--gray-200);
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .ai-message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .ai-message.user .ai-message-avatar {
+            background: var(--primary-600);
+            color: white;
+        }
+
+        .ai-message.ai .ai-message-avatar {
+            background: var(--gray-200);
+            color: var(--gray-600);
+        }
+
+        #ai-chat-input-form {
+            padding: 1rem;
+            border-top: 1px solid var(--gray-200);
+            background: white;
+        }
+
+        #ai-chat-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-lg);
+            font-size: 0.9rem;
+            resize: none;
+            min-height: 40px;
+            max-height: 100px;
+        }
+
+        #ai-chat-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 2px var(--primary-100);
+        }
+
+        #ai-chat-send {
+            position: absolute;
+            right: 1.5rem;
+            bottom: 1.25rem;
+            background: var(--primary-500);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+
+        #ai-chat-send:hover:not(:disabled) {
+            background: var(--primary-600);
+        }
+
+        #ai-chat-send:disabled {
+            background: var(--gray-400);
+            cursor: not-allowed;
+        }
+
+        .ai-typing-indicator {
+            display: none;
+            padding: 0.75rem 1rem;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 1rem;
+            border-bottom-left-radius: 0.25rem;
+            max-width: 80%;
+            margin-bottom: 1rem;
+        }
+
+        .ai-typing-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .ai-typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--gray-400);
+            border-radius: 50%;
+            animation: ai-typing 1.4s infinite;
+        }
+
+        .ai-typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .ai-typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes ai-typing {
+            0%, 60%, 100% {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+            30% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-title">
+                    <div class="service-icon">🎫</div>
+                    <div>
+                        <h1>SonneTix Ticketing Service</h1>
+                        <p>Event Ticket Management with RFID Validation</p>
+                    </div>
+                </div>
+                <div class="status-indicators">
+                    <div class="status-indicator">
+                        <div class="status-dot status-online"></div>
+                        <span>Service Online</span>
+                    </div>
+                    <div class="status-indicator">
+                        <div class="status-dot status-online"></div>
+                        <span>Database Connected</span>
+                    </div>
+                    <div class="status-indicator">
+                        <div class="status-dot status-warning"></div>
+                        <span>RFID Reader</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Statistics -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">📊 System Overview</h2>
+                <button class="btn btn-secondary">Refresh Data</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">1,247</div>
+                    <div class="stat-label">Total Tickets</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">856</div>
+                    <div class="stat-label">Active Tickets</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">312</div>
+                    <div class="stat-label">Used Tickets</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">79</div>
+                    <div class="stat-label">Cancelled</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">₹2,34,500</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">97.8%</div>
+                    <div class="stat-label">Success Rate</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RFID System and Recent Activity -->
+        <div class="wide-grid">
+            <!-- RFID Control Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📡 RFID Validation System</h2>
+                    <span class="badge badge-success">Active</span>
+                </div>
+
+                <div class="rfid-panel">
+                    <div class="rfid-indicator rfid-active">📶</div>
+                    <div class="rfid-status">RFID Reader Active</div>
+                    <p>Listening for card scans on /dev/ttyUSB0</p>
+                    <div style="margin-top: 1rem;">
+                        <button class="btn btn-warning">Stop Reading</button>
+                        <button class="btn btn-secondary">Test Connection</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Associate RFID Card with Ticket</label>
+                    <input type="text" class="input" placeholder="RFID Card ID (e.g., A1B2C3D4)">
+                    <input type="text" class="input" placeholder="Ticket Number (e.g., TKT-12345678-A1B2)">
+                    <button class="btn btn-primary">Associate Card</button>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem;">Quick Validation</h3>
+                    <input type="text" class="input" placeholder="Scan RFID card or enter ticket number">
+                    <button class="btn btn-success">Validate Ticket</button>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">⚡ Live Activity Feed</h2>
+                    <span class="badge badge-primary">Real-time</span>
+                </div>
+                <div class="activity-feed">
+                    <div class="activity-item">
+                        <div class="activity-icon activity-success">✓</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Ticket Validated via RFID</div>
+                            <div class="activity-details">TKT-15487239-X9Y8 • Rock Concert 2024</div>
+                            <div class="activity-time">2 minutes ago</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon activity-success">🎫</div>
+                        <div class="activity-content">
+                            <div class="activity-title">New Ticket Created</div>
+                            <div class="activity-details">VIP Section • Comedy Night</div>
+                            <div class="activity-time">5 minutes ago</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon activity-warning">⚠</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Invalid RFID Card Scanned</div>
+                            <div class="activity-details">Card F5E4D3C2 not associated</div>
+                            <div class="activity-time">8 minutes ago</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon activity-success">💰</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Payment Processed</div>
+                            <div class="activity-details">₹1,500 • Standard Ticket</div>
+                            <div class="activity-time">12 minutes ago</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon activity-error">❌</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Validation Failed</div>
+                            <div class="activity-details">Ticket already used</div>
+                            <div class="activity-time">15 minutes ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ticket Management and QR Code -->
+        <div class="dashboard-grid">
+            <!-- Quick Ticket Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🎫 Quick Ticket Actions</h2>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <button class="btn btn-primary">Create New Ticket</button>
+                    <button class="btn btn-secondary">Bulk Create</button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Find Ticket</label>
+                    <input type="text" class="input" placeholder="Enter ticket number or ID">
+                    <button class="btn btn-primary">Search</button>
+                </div>
+
+                <div class="alert alert-success">
+                    <strong>Ticket Found!</strong><br>
+                    TKT-15487239-X9Y8 • Active • Rock Concert 2024
+                    <div style="margin-top: 0.5rem;">
+                        <button class="btn btn-warning">Transfer</button>
+                        <button class="btn btn-error">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Code Display -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📱 QR Code Generator</h2>
+                </div>
+
+                <div class="qr-display">
+                    <div class="qr-code"></div>
+                </div>
+
+                <div style="text-align: center; margin-top: 1rem;">
+                    <p style="font-family: var(--font-mono); font-size: 0.875rem; color: var(--gray-500);">
+                        TKT-15487239-X9Y8
+                    </p>
+                    <button class="btn btn-secondary">Generate New QR</button>
+                    <button class="btn btn-primary">Download</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Tickets Table -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">📋 Recent Tickets</h2>
+                <div>
+                    <button class="btn btn-secondary">Export CSV</button>
+                    <button class="btn btn-primary">View All</button>
+                </div>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Ticket Number</th>
+                        <th>Event</th>
+                        <th>Owner</th>
+                        <th>Status</th>
+                        <th>Price</th>
+                        <th>Validation</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="font-family: var(--font-mono);">TKT-15487239-X9Y8</td>
+                        <td>Rock Concert 2024</td>
+                        <td>John Doe</td>
+                        <td><span class="badge badge-success">Active</span></td>
+                        <td>₹2,500</td>
+                        <td><span class="badge badge-primary">RFID: A1B2C3D4</span></td>
+                        <td>
+                            <button class="btn btn-warning">Transfer</button>
+                            <button class="btn btn-success">Validate</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-family: var(--font-mono);">TKT-15487240-Y8Z9</td>
+                        <td>Comedy Night</td>
+                        <td>Jane Smith</td>
+                        <td><span class="badge badge-warning">Used</span></td>
+                        <td>₹1,200</td>
+                        <td><span class="badge badge-success">Validated</span></td>
+                        <td>
+                            <button class="btn btn-secondary" disabled>View History</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-family: var(--font-mono);">TKT-15487241-Z9A1</td>
+                        <td>Music Festival</td>
+                        <td>Bob Wilson</td>
+                        <td><span class="badge badge-success">Active</span></td>
+                        <td>₹3,500</td>
+                        <td><span class="badge badge-error">No RFID</span></td>
+                        <td>
+                            <button class="btn btn-primary">Associate RFID</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-family: var(--font-mono);">TKT-15487242-A1B2</td>
+                        <td>Theater Show</td>
+                        <td>Alice Johnson</td>
+                        <td><span class="badge badge-error">Cancelled</span></td>
+                        <td>₹800</td>
+                        <td><span class="badge badge-error">N/A</span></td>
+                        <td>
+                            <button class="btn btn-secondary" disabled>Refunded</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- API Integration Status -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">🔗 Service Integration Status</h2>
+                <button class="btn btn-secondary">Test Connections</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <div class="status-dot status-online"></div>
+                        <strong>Event Service</strong>
+                    </div>
+                    <div class="stat-label">https://sonnetix.izcy.tech/events</div>
+                    <div class="stat-label">Response: 45ms</div>
+                </div>
+                <div class="stat-card">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <div class="status-dot status-online"></div>
+                        <strong>Venue Service</strong>
+                    </div>
+                    <div class="stat-label">https://sonnetix.izcy.tech/venues</div>
+                    <div class="stat-label">Response: 38ms</div>
+                </div>
+                <div class="stat-card">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <div class="status-dot status-warning"></div>
+                        <strong>User Service</strong>
+                    </div>
+                    <div class="stat-label">https://sonnetix.izcy.tech/users</div>
+                    <div class="stat-label">Response: 1.2s (slow)</div>
+                </div>
+                <div class="stat-card">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <div class="status-dot status-online"></div>
+                        <strong>Database</strong>
+                    </div>
+                    <div class="stat-label">PostgreSQL</div>
+                    <div class="stat-label">20/20 connections</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chat Widget -->
+    <div id="ai-chat-widget">
+        <button id="ai-chat-toggle" title="Open AI Assistant">🤖</button>
+        <div id="ai-chat-container">
+            <div id="ai-chat-header">
+                <h3>🤖 SonneTix AI Assistant</h3>
+                <button id="ai-chat-close">×</button>
+            </div>
+            <div id="ai-chat-messages">
+                <div class="ai-message ai">
+                    <div class="ai-message-avatar">🤖</div>
+                    <div class="ai-message-content">
+                        Hello! I'm your SonneTix AI assistant. I can help you with tickets, events, payments, and more. What can I help you with today?
+                    </div>
+                </div>
+            </div>
+            <div class="ai-typing-indicator">
+                <div class="ai-typing-dots">
+                    <div class="ai-typing-dot"></div>
+                    <div class="ai-typing-dot"></div>
+                    <div class="ai-typing-dot"></div>
+                </div>
+            </div>
+            <form id="ai-chat-input-form">
+                <textarea id="ai-chat-input" placeholder="Ask me anything about tickets, events, or payments..." rows="1"></textarea>
+                <button type="submit" id="ai-chat-send">➤</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Simulate real-time updates
+        function updateActivityFeed() {
+            const activities = [
+                { type: 'success', icon: '✓', title: 'Ticket Validated via RFID', details: 'TKT-' + Math.random().toString(36).substr(2, 8).toUpperCase() + ' • Rock Concert 2024' },
+                { type: 'success', icon: '🎫', title: 'New Ticket Created', details: 'Standard Section • Music Festival' },
+                { type: 'warning', icon: '⚠', title: 'Invalid RFID Card Scanned', details: 'Card ' + Math.random().toString(36).substr(2, 8).toUpperCase() + ' not associated' },
+                { type: 'success', icon: '💰', title: 'Payment Processed', details: '₹' + (Math.floor(Math.random() * 3000) + 500) + ' • VIP Ticket' },
+                { type: 'error', icon: '❌', title: 'Validation Failed', details: 'Ticket already used' }
+            ];
+
+            setInterval(() => {
+                const activity = activities[Math.floor(Math.random() * activities.length)];
+                const feed = document.querySelector('.activity-feed');
+                const newItem = document.createElement('div');
+                newItem.className = 'activity-item';
+                newItem.innerHTML = `
+                    <div class="activity-icon activity-${activity.type}">${activity.icon}</div>
+                    <div class="activity-content">
+                        <div class="activity-title">${activity.title}</div>
+                        <div class="activity-details">${activity.details}</div>
+                        <div class="activity-time">Just now</div>
+                    </div>
+                `;
+                feed.insertBefore(newItem, feed.firstChild);
+
+                // Remove old items to prevent overflow
+                if (feed.children.length > 10) {
+                    feed.removeChild(feed.lastChild);
+                }
+            }, 8000);
+        }
+
+        // Simulate stat updates
+        function updateStats() {
+            const stats = document.querySelectorAll('.stat-value');
+            setInterval(() => {
+                stats.forEach(stat => {
+                    if (stat.textContent.includes('₹')) {
+                        const current = parseInt(stat.textContent.replace(/[₹,]/g, ''));
+                        stat.textContent = '₹' + (current + Math.floor(Math.random() * 1000)).toLocaleString();
+                    } else if (stat.textContent.includes('%')) {
+                        const current = parseFloat(stat.textContent.replace('%', ''));
+                        stat.textContent = (current + (Math.random() - 0.5) * 0.1).toFixed(1) + '%';
+                    } else if (!isNaN(parseInt(stat.textContent.replace(/,/g, '')))) {
+                        const current = parseInt(stat.textContent.replace(/,/g, ''));
+                        stat.textContent = (current + Math.floor(Math.random() * 3)).toLocaleString();
+                    }
+                });
+            }, 15000);
+        }
+
+        // Initialize real-time features
+        updateActivityFeed();
+        updateStats();
+
+        // AI Chat Widget Functionality
+        class AIChat {
+            constructor() {
+                this.isOpen = false;
+                this.sessionId = null;
+                this.initializeElements();
+                this.attachEventListeners();
+                this.agentApiUrl = '/api/v1/agent';
+            }
+
+            initializeElements() {
+                this.chatWidget = document.getElementById('ai-chat-widget');
+                this.chatToggle = document.getElementById('ai-chat-toggle');
+                this.chatContainer = document.getElementById('ai-chat-container');
+                this.chatClose = document.getElementById('ai-chat-close');
+                this.chatMessages = document.getElementById('ai-chat-messages');
+                this.chatForm = document.getElementById('ai-chat-input-form');
+                this.chatInput = document.getElementById('ai-chat-input');
+                this.chatSend = document.getElementById('ai-chat-send');
+                this.typingIndicator = document.querySelector('.ai-typing-indicator');
+            }
+
+            attachEventListeners() {
+                this.chatToggle.addEventListener('click', () => this.toggleChat());
+                this.chatClose.addEventListener('click', () => this.closeChat());
+                this.chatForm.addEventListener('submit', (e) => this.handleSubmit(e));
+
+                this.chatInput.addEventListener('input', () => this.adjustTextareaHeight());
+                this.chatInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.handleSubmit(e);
+                    }
+                });
+
+                // Close chat when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (this.isOpen && !this.chatWidget.contains(e.target)) {
+                        this.closeChat();
+                    }
+                });
+            }
+
+            toggleChat() {
+                if (this.isOpen) {
+                    this.closeChat();
+                } else {
+                    this.openChat();
+                }
+            }
+
+            openChat() {
+                this.isOpen = true;
+                this.chatContainer.style.display = 'flex';
+                this.chatToggle.style.transform = 'scale(0.9)';
+                this.chatInput.focus();
+            }
+
+            closeChat() {
+                this.isOpen = false;
+                this.chatContainer.style.display = 'none';
+                this.chatToggle.style.transform = 'scale(1)';
+            }
+
+            adjustTextareaHeight() {
+                this.chatInput.style.height = 'auto';
+                this.chatInput.style.height = Math.min(this.chatInput.scrollHeight, 100) + 'px';
+            }
+
+            async handleSubmit(e) {
+                e.preventDefault();
+                const message = this.chatInput.value.trim();
+                if (!message) return;
+
+                this.addMessage(message, 'user');
+                this.chatInput.value = '';
+                this.adjustTextareaHeight();
+                this.setLoading(true);
+
+                try {
+                    const context = this.getTicketingContext();
+                    const response = await this.sendToAI(message, context);
+                    this.addMessage(response.message, 'ai');
+                    this.sessionId = response.sessionId;
+                } catch (error) {
+                    console.error('AI Chat Error:', error);
+                    this.addMessage('Sorry, I\'m having trouble connecting right now. Please try again later.', 'ai', true);
+                } finally {
+                    this.setLoading(false);
+                }
+            }
+
+            async sendToAI(message, context) {
+                const response = await fetch(`${this.agentApiUrl}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message,
+                        context,
+                        sessionId: this.sessionId,
+                        userId: 'ticketing-dashboard-user'
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                return data.data;
+            }
+
+            getTicketingContext() {
+                return {
+                    service: 'ticketing',
+                    page: 'dashboard',
+                    capabilities: [
+                        'ticket_management',
+                        'rfid_validation',
+                        'qr_code_generation',
+                        'sales_tracking',
+                        'validation_history'
+                    ],
+                    currentStats: this.extractCurrentStats()
+                };
+            }
+
+            extractCurrentStats() {
+                const stats = {};
+                document.querySelectorAll('.stat-card').forEach((card, index) => {
+                    const value = card.querySelector('.stat-value')?.textContent;
+                    const label = card.querySelector('.stat-label')?.textContent;
+                    if (value && label) {
+                        stats[label.toLowerCase().replace(/\s+/g, '_')] = value;
+                    }
+                });
+                return stats;
+            }
+
+            addMessage(content, type, isError = false) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `ai-message ${type}`;
+
+                const avatar = document.createElement('div');
+                avatar.className = 'ai-message-avatar';
+                avatar.textContent = type === 'user' ? '👤' : '🤖';
+
+                const messageContent = document.createElement('div');
+                messageContent.className = 'ai-message-content';
+                if (isError) {
+                    messageContent.style.backgroundColor = 'var(--error-500)';
+                    messageContent.style.color = 'white';
+                }
+                messageContent.textContent = content;
+
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(messageContent);
+
+                this.chatMessages.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+            setLoading(isLoading) {
+                this.chatSend.disabled = isLoading;
+                this.chatInput.disabled = isLoading;
+
+                if (isLoading) {
+                    this.typingIndicator.style.display = 'block';
+                    this.scrollToBottom();
+                } else {
+                    this.typingIndicator.style.display = 'none';
+                }
+            }
+
+            scrollToBottom() {
+                setTimeout(() => {
+                    this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+                }, 100);
+            }
+        }
+
+        // Initialize AI Chat
+        const aiChat = new AIChat();
+
+        // Add click handlers for demo purposes
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (this.textContent.includes('Start') || this.textContent.includes('Stop')) {
+                    const indicator = document.querySelector('.rfid-indicator');
+                    const status = document.querySelector('.rfid-status');
+
+                    if (this.textContent.includes('Stop')) {
+                        indicator.className = 'rfid-indicator rfid-inactive';
+                        indicator.textContent = '📱';
+                        status.textContent = 'RFID Reader Stopped';
+                        this.textContent = 'Start Reading';
+                        this.className = 'btn btn-success';
+                    } else {
+                        indicator.className = 'rfid-indicator rfid-active';
+                        indicator.textContent = '📶';
+                        status.textContent = 'RFID Reader Active';
+                        this.textContent = 'Stop Reading';
+                        this.className = 'btn btn-warning';
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

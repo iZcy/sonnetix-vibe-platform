@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  ticketing-db:
+    image: postgres:15-alpine
+    container_name: ticketing-postgres
+    environment:
+      POSTGRES_DB: tickets_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5434:5432"
+    volumes:
+      - ticketing_db_data:/var/lib/postgresql/data
+      - ./src/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - ticketing-network
+
+  ticketing-service:
+    build: .
+    container_name: ticketing-service
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=ticketing-db
+      - DB_PORT=5432
+      - DB_NAME=tickets_db
+      - DB_USER=postgres
+      - DB_PASSWORD=password
+      - PORT=3003
+      - DOMAIN=sonnetix.izcy.tech
+      - API_BASE_URL=https://sonnetix.izcy.tech:3003
+      - SERVICE_PATH=
+      - EVENT_SERVICE_URL=https://sonnetix.izcy.tech/events
+      - VENUE_SERVICE_URL=https://sonnetix.izcy.tech/venues
+      - USER_SERVICE_URL=https://sonnetix.izcy.tech/users
+      - ALLOWED_ORIGINS=https://sonnetix.izcy.tech,https://admin.sonnetix.izcy.tech,https://dashboard.sonnetix.izcy.tech
+    ports:
+      - "3003:3003"
+    depends_on:
+      ticketing-db:
+        condition: service_healthy
+    restart: unless-stopped
+    # devices:
+      # - "/dev/ttyUSB0:/dev/ttyUSB0"  # RFID reader device (disabled - device not available)
+    volumes:
+      - ./logs:/usr/src/app/logs
+      - ./ssl:/etc/ssl:ro
+    networks:
+      - ticketing-network
+
+volumes:
+  ticketing_db_data:
+
+networks:
+  ticketing-network:
+    driver: bridge

@@ -1,0 +1,153 @@
+version: '3.8'
+
+services:
+  ticketing-db:
+    image: postgres:15-alpine
+    container_name: ticketing-postgres-prod
+    environment:
+      POSTGRES_DB: tickets_db
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ticketing_db_data_prod:/var/lib/postgresql/data
+      - ./src/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - ticketing-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+  ticketing-service:
+    build:
+      context: .
+      target: production
+    container_name: ticketing-service-prod
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=ticketing-db
+      - DB_PORT=5432
+      - DB_NAME=tickets_db
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - PORT=3003
+      - DOMAIN=sonnetix.izcy.tech
+      - API_BASE_URL=https://sonnetix.izcy.tech/ticketing
+      - SERVICE_PATH=/ticketing
+      - EVENT_SERVICE_URL=https://sonnetix.izcy.tech/events
+      - VENUE_SERVICE_URL=https://sonnetix.izcy.tech/venues
+      - USER_SERVICE_URL=https://sonnetix.izcy.tech/users
+      - ALLOWED_ORIGINS=https://sonnetix.izcy.tech,https://admin.sonnetix.izcy.tech,https://dashboard.sonnetix.izcy.tech
+      - API_SECRET_KEY=${API_SECRET_KEY}
+      - QR_CODE_SECRET=${QR_CODE_SECRET}
+      - RFID_ACCESS_TOKEN=${RFID_ACCESS_TOKEN}
+    expose:
+      - "3003"
+    depends_on:
+      ticketing-db:
+        condition: service_healthy
+    restart: unless-stopped
+    devices:
+      - "/dev/ttyUSB0:/dev/ttyUSB0"  # RFID reader device
+    volumes:
+      - ./logs:/usr/src/app/logs
+    networks:
+      - ticketing-network
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+        reservations:
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3003/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  nginx:
+    image: nginx:alpine
+    container_name: ticketing-nginx-prod
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/ssl:ro
+      - nginx_logs_prod:/var/log/nginx
+    depends_on:
+      - ticketing-service
+    restart: unless-stopped
+    networks:
+      - ticketing-network
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis for caching (optional enhancement)
+  redis:
+    image: redis:7-alpine
+    container_name: ticketing-redis-prod
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - redis_data_prod:/data
+    networks:
+      - ticketing-network
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Log aggregation (optional)
+  fluentd:
+    image: fluent/fluentd:v1.14-debian
+    container_name: ticketing-logs-prod
+    volumes:
+      - ./fluentd.conf:/fluentd/etc/fluent.conf
+      - ./logs:/var/log/app
+      - nginx_logs_prod:/var/log/nginx
+    networks:
+      - ticketing-network
+    depends_on:
+      - ticketing-service
+      - nginx
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+volumes:
+  ticketing_db_data_prod:
+  nginx_logs_prod:
+  redis_data_prod:
+
+networks:
+  ticketing-network:
+    driver: bridge
+    driver_opts:
+      com.docker.network.enable_ipv6: "false"
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

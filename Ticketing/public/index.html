@@ -1,0 +1,1269 @@
+<!DOCTYPE html><html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SonneTix - Your Tickets</title>
+    <link rel="stylesheet" href="chatbot.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a1a;
+            --secondary: #f5f5f5;
+            --accent: #0066ff;
+            --accent-light: #4d9eff;
+            --success: #00c851;
+            --warning: #ff8800;
+            --error: #ff4444;
+
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --text-light: #999999;
+
+            --border: #e0e0e0;
+            --background: #fafafa;
+            --surface: #ffffff;
+
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+            line-height: 1.5;
+            color: var(--text-primary);
+            background: var(--background);
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        /* Main Content */
+        .main {
+            padding: 40px 0;
+        }
+
+        /* RFID Login */
+        .login-section {
+            max-width: 480px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .login-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .login-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+
+        .rfid-scanner {
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            padding: 60px 40px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 32px;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .rfid-scanner:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .rfid-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            color: white;
+            font-size: 32px;
+        }
+
+        .rfid-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .rfid-subtext {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 32px 0;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .divider span {
+            padding: 0 16px;
+        }
+
+        /* Demo Users */
+        .demo-users {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .demo-user {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .demo-user:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 20px;
+            color: white;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .user-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .user-header {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .dashboard-avatar {
+            width: 64px;
+            height: 64px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-details h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .user-details p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: auto;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            border-color: var(--error);
+            color: var(--error);
+        }
+
+        /* Categories */
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .category {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .category:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .category-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .category-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .category-count {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Tickets */
+        .tickets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .ticket {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .ticket:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-4px);
+        }
+
+        .ticket-header {
+            padding: 24px;
+            position: relative;
+        }
+
+        .ticket-category {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent);
+            color: white;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ticket-status {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ticket-status.active {
+            background: rgba(0, 200, 81, 0.1);
+            color: var(--success);
+        }
+
+        .ticket-status.used {
+            background: rgba(153, 153, 153, 0.1);
+            color: var(--text-light);
+        }
+
+        .ticket-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 16px 0 8px;
+            line-height: 1.3;
+        }
+
+        .ticket-venue {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .ticket-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .ticket-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .ticket-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .ticket-actions {
+            display: flex;
+            gap: 12px;
+            padding: 0 24px 24px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-light);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #eeeeee;
+            transform: translateY(-1px);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .modal-close:hover {
+            background: var(--secondary);
+            color: var(--text-primary);
+        }
+
+        .qr-container {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            border-radius: var(--radius-md);
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-top: 2px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        /* RFID Demo Buttons */
+        .rfid-demo-btn {
+            background: var(--secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .rfid-demo-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .main {
+                padding: 24px 0;
+            }
+
+            .login-title {
+                font-size: 28px;
+            }
+
+            .rfid-scanner {
+                padding: 40px 24px;
+            }
+
+            .demo-users {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .user-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 16px;
+            }
+
+            .logout-btn {
+                margin: 0;
+            }
+
+            .categories {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .tickets-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ticket-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🎟️</div>
+                    SonneTix
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Login Section -->
+            <div id="loginSection" class="login-section">
+                <h1 class="login-title">Welcome to SonneTix</h1>
+                <p class="login-subtitle">Access your personal ticket collection</p>
+
+                <div class="rfid-scanner" onclick="openRFIDInput()">
+                    <div class="rfid-icon">📶</div>
+                    <div class="rfid-text">Tap your card to login</div>
+                    <div class="rfid-subtext">Touch anywhere on this area</div>
+                </div>
+
+                <div class="divider">
+                    <span>or choose a demo account</span>
+                </div>
+
+                <div class="demo-users" id="demoUsers">
+                    <div class="demo-user" onclick="loginUser('rfid-001', 'Sarah Chen', '🎭')">
+                        <div class="user-avatar">🎭</div>
+                        <div class="user-name">Sarah</div>
+                        <div class="user-info">Arts & Culture</div>
+                    </div>
+                    <div class="demo-user" onclick="loginUser('rfid-002', 'Michael Rodriguez', '💼')">
+                        <div class="user-avatar">💼</div>
+                        <div class="user-name">Michael</div>
+                        <div class="user-info">Tech & Business</div>
+                    </div>
+                    <div class="demo-user" onclick="loginUser('rfid-003', 'Aisha Patel', '👨‍👩‍👧‍👦')">
+                        <div class="user-avatar">👨‍👩‍👧‍👦</div>
+                        <div class="user-name">Aisha</div>
+                        <div class="user-info">Family Fun</div>
+                    </div>
+                    <div class="demo-user" onclick="loginUser('rfid-004', 'David Kim', '🏛️')">
+                        <div class="user-avatar">🏛️</div>
+                        <div class="user-name">David</div>
+                        <div class="user-info">History</div>
+                    </div>
+                    <div class="demo-user" onclick="loginUser('rfid-005', 'Emma Thompson', '🎨')">
+                        <div class="user-avatar">🎨</div>
+                        <div class="user-name">Emma</div>
+                        <div class="user-info">Art Lover</div>
+                    </div>
+                    <div class="demo-user" onclick="loginUser('rfid-006', 'Carlos Santos', '🏞️')">
+                        <div class="user-avatar">🏞️</div>
+                        <div class="user-name">Carlos</div>
+                        <div class="user-info">Adventure</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashboard" class="dashboard">
+                <!-- User Header -->
+                <div class="user-header">
+                    <div class="dashboard-avatar" id="dashboardAvatar">👤</div>
+                    <div class="user-details">
+                        <h2 id="userName">Welcome!</h2>
+                        <p id="userEmail">user@example.com</p>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+
+                <!-- Categories -->
+                <h2 class="section-title">Event Categories</h2>
+                <div class="categories">
+                    <div class="category">
+                        <span class="category-icon">🎼</span>
+                        <div class="category-name">Orchestra</div>
+                        <div class="category-count" id="orchestraCount">0 tickets</div>
+                    </div>
+                    <div class="category">
+                        <span class="category-icon">🎓</span>
+                        <div class="category-name">Seminars</div>
+                        <div class="category-count" id="seminarCount">0 tickets</div>
+                    </div>
+                    <div class="category">
+                        <span class="category-icon">🏞️</span>
+                        <div class="category-name">Zoo & Safari</div>
+                        <div class="category-count" id="zooCount">0 tickets</div>
+                    </div>
+                    <div class="category">
+                        <span class="category-icon">🎨</span>
+                        <div class="category-name">Art & Museums</div>
+                        <div class="category-count" id="artCount">0 tickets</div>
+                    </div>
+                    <div class="category">
+                        <span class="category-icon">🍳</span>
+                        <div class="category-name">Workshops</div>
+                        <div class="category-count" id="workshopCount">0 tickets</div>
+                    </div>
+                    <div class="category">
+                        <span class="category-icon">🎭</span>
+                        <div class="category-name">Theater</div>
+                        <div class="category-count" id="theaterCount">0 tickets</div>
+                    </div>
+                </div>
+
+                <!-- My Tickets -->
+                <h2 class="section-title">My Tickets</h2>
+                <div id="ticketsContainer" class="tickets-grid">
+                    <div class="loading">
+                        <span class="spinner"></span>
+                        Loading your tickets...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- RFID Input Modal -->
+    <div id="rfidModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeRFIDModal()">×</button>
+            <h3>🔑 RFID Card Scanner</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">Scan your RFID card or enter the card ID manually</p>
+
+            <div style="margin: 20px 0;">
+                <div style="background: var(--secondary); border-radius: 12px; padding: 20px; margin-bottom: 16px; border: 2px dashed var(--border);">
+                    <div style="text-align: center; color: var(--text-secondary);">
+                        <div style="font-size: 24px; margin-bottom: 8px;">📶</div>
+                        <div>Waiting for RFID scan...</div>
+                    </div>
+                </div>
+
+                <input type="text" id="rfidInput" placeholder="Enter RFID card ID (e.g., rfid-001)"
+                       style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; margin-bottom: 16px;"
+                       onkeydown="handleRFIDKeydown(event)">
+
+                <button onclick="processRFIDInput()" style="width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                    Login with RFID
+                </button>
+            </div>
+
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);">
+                <p style="font-size: 12px; color: var(--text-light); text-align: center; margin-bottom: 8px;">Demo RFID cards:</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                    <button onclick="fillRFIDInput('rfid-001')" class="rfid-demo-btn">rfid-001</button>
+                    <button onclick="fillRFIDInput('rfid-002')" class="rfid-demo-btn">rfid-002</button>
+                    <button onclick="fillRFIDInput('rfid-003')" class="rfid-demo-btn">rfid-003</button>
+                    <button onclick="fillRFIDInput('rfid-004')" class="rfid-demo-btn">rfid-004</button>
+                    <button onclick="fillRFIDInput('rfid-005')" class="rfid-demo-btn">rfid-005</button>
+                    <button onclick="fillRFIDInput('rfid-006')" class="rfid-demo-btn">rfid-006</button>
+                    <button onclick="fillRFIDInput('0004939694')" class="rfid-demo-btn">0004939694</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Details Modal -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <button class="modal-close" onclick="closeDetailsModal()">×</button>
+            <h3 id="detailsTitle">Ticket Details</h3>
+            <div id="detailsContent" style="text-align: left; padding: 20px 0;">
+                <div class="loading">
+                    <span class="spinner"></span>
+                    Loading ticket details...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Modal -->
+    <div id="qrModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeQRModal()">×</button>
+            <h3>Ticket QR Code</h3>
+            <div id="qrContainer" class="qr-container">
+                <span class="spinner"></span>
+            </div>
+            <p id="qrInfo">Loading...</p>
+        </div>
+    </div>
+
+    <!-- 1. Load the chatbot script -->
+    <script src="chatbot.js"></script>
+
+    <script>
+        const API_BASE = '/ticketing/api/v1';
+        let currentUser = null;
+
+        // Event category mapping
+        const eventCategories = {
+            'orchestra': ['orchestra'],
+            'seminar': ['seminar', 'tech', 'ai', 'business'],
+            'zoo': ['zoo', 'safari', 'animal'],
+            'art': ['art', 'exhibition', 'gallery', 'museum'],
+            'workshop': ['cooking', 'workshop', 'class'],
+            'theater': ['theater', 'drama', 'play']
+        };
+
+        // User data mapping
+        const userData = {
+            'rfid-001': { name: 'Sarah Chen', avatar: '🎭' },
+            'rfid-002': { name: 'Michael Rodriguez', avatar: '💼' },
+            'rfid-003': { name: 'Aisha Patel', avatar: '👨‍👩‍👧‍👦' },
+            'rfid-004': { name: 'David Kim', avatar: '🏛️' },
+            'rfid-005': { name: 'Emma Thompson', avatar: '🎨' },
+            'rfid-006': { name: 'Carlos Santos', avatar: '🏞️' },
+            '0004939694': { name: 'Guest User', avatar: '👤' }
+        };
+
+        function openRFIDInput() {
+            document.getElementById('rfidModal').classList.add('active');
+            document.getElementById('rfidInput').focus();
+            // Simulate RFID reading delay
+            setTimeout(() => {
+                document.getElementById('rfidInput').placeholder = 'Scanning... Place your card closer';
+            }, 500);
+        }
+
+        function closeRFIDModal() {
+            document.getElementById('rfidModal').classList.remove('active');
+            document.getElementById('rfidInput').value = '';
+            document.getElementById('rfidInput').placeholder = 'Enter RFID card ID (e.g., rfid-001)';
+        }
+
+        function fillRFIDInput(rfidId) {
+            document.getElementById('rfidInput').value = rfidId;
+        }
+
+        function handleRFIDKeydown(event) {
+            if (event.key === 'Enter') {
+                processRFIDInput();
+            }
+        }
+
+        function processRFIDInput() {
+            const rfidId = document.getElementById('rfidInput').value.trim();
+
+            if (!rfidId) {
+                alert('Please enter an RFID card ID');
+                return;
+            }
+
+            const user = userData[rfidId];
+            if (user) {
+                closeRFIDModal();
+                loginUser(rfidId, user.name, user.avatar);
+            } else {
+                alert(`RFID card '${rfidId}' not found in system.\n\nTry: rfid-001, rfid-002, rfid-003, rfid-004, rfid-005, or rfid-006`);
+            }
+        }
+
+        function loginUser(userId, userName, avatar) {
+            currentUser = {
+                id: userId,
+                name: userName,
+                avatar: avatar,
+                email: userName.toLowerCase().replace(' ', '.') + '@email.com'
+            };
+
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+
+            document.getElementById('dashboardAvatar').textContent = avatar;
+            document.getElementById('userName').textContent = userName;
+            document.getElementById('userEmail').textContent = currentUser.email;
+
+            loadUserTickets();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('ticketsContainer').innerHTML = '';
+        }
+
+        async function loadUserTickets() {
+            if (!currentUser) return;
+
+            const container = document.getElementById('ticketsContainer');
+            container.innerHTML = '<div class="loading"><span class="spinner"></span>Loading your tickets...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/integration/user/${currentUser.id}/tickets`);
+                const result = await response.json();
+
+                if (result.success && result.data.tickets.length > 0) {
+                    displayTickets(result.data.tickets);
+                    updateCategoryCounts(result.data.tickets);
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <h3>No tickets found</h3>
+                            <p>You don't have any tickets yet.</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading tickets:', error);
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Error loading tickets</h3>
+                        <p>Please try again later.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function displayTickets(tickets) {
+            const container = document.getElementById('ticketsContainer');
+
+            const ticketCards = tickets.map(ticket => {
+                const category = getEventCategory(ticket.event_id);
+                const categoryIcon = getCategoryIcon(category);
+
+                return `
+                    <div class="ticket">
+                        <div class="ticket-header">
+                            <div class="ticket-category">
+                                <span>${categoryIcon}</span>
+                                ${capitalizeFirst(category)}
+                            </div>
+                            <div class="ticket-status ${ticket.status}">${ticket.status}</div>
+                            <h3 class="ticket-title">${getEventTitle(ticket.event_id)}</h3>
+                            <div class="ticket-venue">📍 ${getVenueName(ticket.venue_id)}</div>
+
+                            <div class="ticket-details">
+                                <div class="ticket-detail">
+                                    <span class="detail-label">Type</span>
+                                    <span class="detail-value">${capitalizeFirst(ticket.ticket_type)}</span>
+                                </div>
+                                <div class="ticket-detail">
+                                    <span class="detail-label">Seat</span>
+                                    <span class="detail-value">${ticket.seat_id}</span>
+                                </div>
+                                <div class="ticket-detail">
+                                    <span class="detail-label">Ticket #</span>
+                                    <span class="detail-value">${ticket.ticket_number}</span>
+                                </div>
+                                <div class="ticket-detail">
+                                    <span class="detail-label">Currency</span>
+                                    <span class="detail-value">${ticket.currency}</span>
+                                </div>
+                            </div>
+
+                            <div class="ticket-price">$${ticket.price_paid}</div>
+                        </div>
+                        <div class="ticket-actions">
+                            <button class="btn btn-primary" onclick="showQRCode('${ticket.id}')">
+                                📱 QR Code
+                            </button>
+                            <button class="btn btn-secondary" onclick="showTicketDetails('${ticket.id}')">
+                                ℹ️ Details
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = ticketCards;
+        }
+
+        function updateCategoryCounts(tickets) {
+            const counts = {
+                orchestra: 0,
+                seminar: 0,
+                zoo: 0,
+                art: 0,
+                workshop: 0,
+                theater: 0
+            };
+
+            tickets.forEach(ticket => {
+                const category = getEventCategory(ticket.event_id);
+                if (counts.hasOwnProperty(category)) {
+                    counts[category]++;
+                }
+            });
+
+            Object.keys(counts).forEach(category => {
+                const element = document.getElementById(category + 'Count');
+                if (element) {
+                    element.textContent = `${counts[category]} ticket${counts[category] !== 1 ? 's' : ''}`;
+                }
+            });
+        }
+
+        function getEventCategory(eventId) {
+            for (const [category, keywords] of Object.entries(eventCategories)) {
+                if (keywords.some(keyword => eventId.includes(keyword))) {
+                    return category;
+                }
+            }
+            return 'art'; // default
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'orchestra': '🎼',
+                'seminar': '🎓',
+                'zoo': '🏞️',
+                'art': '🎨',
+                'workshop': '🍳',
+                'theater': '🎭'
+            };
+            return icons[category] || '🎟️';
+        }
+
+        function getEventTitle(eventId) {
+            const titles = {
+                'orchestra-winter-2025': 'Jakarta Symphony Orchestra - Winter Concert',
+                'tech-seminar-ai-2025': 'AI in Business Seminar',
+                'zoo-safari-night-2025': 'Ragunan Zoo Night Safari',
+                'art-exhibition-2025': 'Modern Indonesian Art Exhibition',
+                'cooking-workshop-2025': 'Traditional Cooking Workshop',
+                'museum-archaeology-2025': 'Ancient Civilizations Tour',
+                'theater-shakespeare-2025': 'Hamlet - Indonesian Adaptation',
+                'botanical-garden-tour-2025': 'Guided Orchid Garden Tour'
+            };
+            return titles[eventId] || eventId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+
+        function getVenueName(venueId) {
+            const venues = {
+                'concert-hall-jakarta': 'Jakarta Concert Hall',
+                'business-center-surabaya': 'Surabaya Business Center',
+                'ragunan-zoo-jakarta': 'Ragunan Zoo Jakarta',
+                'national-gallery-jakarta': 'National Gallery Indonesia',
+                'culinary-school-bandung': 'Bandung Culinary Institute',
+                'national-museum-jakarta': 'National Museum Indonesia',
+                'gedung-kesenian-jakarta': 'Gedung Kesenian Jakarta',
+                'bogor-botanical-garden': 'Bogor Botanical Garden'
+            };
+            return venues[venueId] || venueId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+
+        function capitalizeFirst(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        async function showQRCode(ticketId) {
+            const modal = document.getElementById('qrModal');
+            const container = document.getElementById('qrContainer');
+            const info = document.getElementById('qrInfo');
+
+            modal.classList.add('active');
+            container.innerHTML = '<span class="spinner"></span>';
+            info.textContent = 'Loading...';
+
+            try {
+                const response = await fetch(`${API_BASE}/tickets/${ticketId}/qr`);
+                const result = await response.json();
+
+                if (result.success) {
+                    container.innerHTML = `<img src="data:image/png;base64,${result.data.qr_code}" alt="QR Code" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
+                    info.textContent = `Ticket: ${ticketId}`;
+                } else {
+                    container.innerHTML = '✖️ Error loading QR code';
+                    info.textContent = result.message;
+                }
+            } catch (error) {
+                container.innerHTML = '🌐 Network error';
+                info.textContent = error.message;
+            }
+        }
+
+        function closeQRModal() {
+            document.getElementById('qrModal').classList.remove('active');
+        }
+
+        async function showTicketDetails(ticketId) {
+            const modal = document.getElementById('detailsModal');
+            const title = document.getElementById('detailsTitle');
+            const content = document.getElementById('detailsContent');
+
+            modal.classList.add('active');
+            title.textContent = 'Ticket Details';
+            content.innerHTML = '<div class="loading"><span class="spinner"></span>Loading ticket details...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/tickets/${ticketId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const ticket = result.data;
+                    const eventTitle = getEventTitle(ticket.event_id);
+                    const venueName = getVenueName(ticket.venue_id);
+
+                    // Format date if available
+                    let eventDate = 'Date TBA';
+                    if (ticket.event_date) {
+                        eventDate = new Date(ticket.event_date).toLocaleDateString('en-US', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        });
+                    }
+
+                    const statusColor = ticket.status === 'active' ? 'var(--success)' :
+                                      ticket.status === 'used' ? 'var(--text-light)' :
+                                      'var(--error)';
+
+                    title.textContent = eventTitle;
+                    content.innerHTML = `
+                        <div style="margin-bottom: 20px;">
+                            <div style="background: var(--secondary); padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+                                <h4 style="margin: 0 0 8px 0; color: var(--text-primary);">${eventTitle}</h4>
+                                <p style="margin: 0; color: var(--text-secondary);">📍 ${venueName}</p>
+                                <p style="margin: 4px 0 0 0; color: var(--text-secondary);">📅 ${eventDate}</p>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                                <div>
+                                    <p style="font-size: 12px; font-weight: 600; color: var(--text-light); text-transform: uppercase; margin: 0 0 4px 0;">Ticket Number</p>
+                                    <p style="font-weight: 600; margin: 0; font-family: monospace;">${ticket.ticket_number}</p>
+                                </div>
+                                <div>
+                                    <p style="font-size: 12px; font-weight: 600; color: var(--text-light); text-transform: uppercase; margin: 0 0 4px 0;">Status</p>
+                                    <p style="font-weight: 600; margin: 0; color: ${statusColor}; text-transform: uppercase;">${ticket.status}</p>
+                                </div>
+                                <div>
+                                    <p style="font-size: 12px; font-weight: 600; color: var(--text-light); text-transform: uppercase; margin: 0 0 4px 0;">Seat/Location</p>
+                                    <p style="font-weight: 600; margin: 0;">${ticket.seat_id}</p>
+                                </div>
+                                <div>
+                                    <p style="font-size: 12px; font-weight: 600; color: var(--text-light); text-transform: uppercase; margin: 0 0 4px 0;">Type</p>
+                                    <p style="font-weight: 600; margin: 0;">${capitalizeFirst(ticket.ticket_type)}</p>
+                                </div>
+                                <div>
+                                    <p style="font-size: 12px; font-weight: 600; color: var(--text-light); text-transform: uppercase; margin: 0 0 4px 0;">Price Paid</p>
+                                    <p style="font-weight: 600; margin: 0; color: var(--accent);">$${ticket.price_paid} ${ticket.currency}</p>
+                                </div>
+                                <div>
+                                    <p style="font-size: 12px; font-weight: 600; color: var(--text-light); text-transform: uppercase; margin: 0 0 4px 0;">Purchase Date</p>
+                                    <p style="font-weight: 600; margin: 0;">${new Date(ticket.created_at).toLocaleDateString()}</p>
+                                </div>
+                            </div>
+
+                            ${ticket.used_at ? `
+                                <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+                                    <p style="margin: 0; color: #92400e; font-weight: 600;">✅ Validated</p>
+                                    <p style="margin: 4px 0 0 0; color: #92400e; font-size: 14px;">Used on ${new Date(ticket.used_at).toLocaleString()}</p>
+                                    ${ticket.validated_by ? `<p style="margin: 4px 0 0 0; color: #92400e; font-size: 14px;">Validated by: ${ticket.validated_by}</p>` : ''}
+                                </div>
+                            ` : ''}
+
+                            <div style="display: flex; gap: 12px; margin-top: 20px;">
+                                <button onclick="showQRCode('${ticket.id}')" style="flex: 1; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                                    📱 Show QR Code
+                                </button>
+                                <button onclick="closeDetailsModal()" style="flex: 1; padding: 12px; background: var(--secondary); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; font-weight: 600; cursor: pointer;">
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    content.innerHTML = `
+                        <div style="text-align: center; padding: 20px; color: var(--error);">
+                            <p>✖️ Error loading ticket details</p>
+                            <p style="color: var(--text-secondary); font-size: 14px;">${result.message}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                content.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--error);">
+                        <p>🌐 Network error</p>
+                        <p style="color: var(--text-secondary); font-size: 14px;">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('detailsModal').classList.remove('active');
+        }
+
+        // Close modals when clicking outside
+        document.getElementById('rfidModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeRFIDModal();
+            }
+        });
+
+        document.getElementById('detailsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDetailsModal();
+            }
+        });
+
+        document.getElementById('qrModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeQRModal();
+            }
+        });
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('SonneTix Modern Interface Loaded');
+            
+            // 3. Initialize the chatbot
+            AI_Chatbot.init();
+        });
+    </script>
+</body>
+</html>
